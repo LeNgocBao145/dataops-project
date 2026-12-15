@@ -33,6 +33,18 @@ dataops_project:
       threads: 2
       trust_cert: true
 
+    pr:
+      type: sqlserver
+      driver: 'ODBC Driver 17 for SQL Server'
+      server: localhost
+      port: 1433
+      database: AdventureWorks2014_PR
+      schema: dbo
+      user: sa
+      password: "{{ env_var('DBT_CI_PASSWORD', 'YourStrong@Passw0rd') }}"
+      threads: 2
+      trust_cert: true
+
     test:
       type: sqlserver
       driver: 'ODBC Driver 17 for SQL Server'
