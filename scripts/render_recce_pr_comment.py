@@ -166,8 +166,12 @@ def state_metrics(
         if kind == "profile_diff" or any("column_name" in key_map(r) for r in b_rows + c_rows):
             b_profile, c_profile = profile_values(b_rows), profile_values(c_rows)
             for col in sorted(set(b_profile) | set(c_profile)):
+                # A profile diff may include a column on only one side (for
+                # example, when a model adds or removes a column).
+                b_values = b_profile.get(col, {})
+                c_values = c_profile.get(col, {})
                 for metric in ("avg", "min", "max", "distinct_count", "null_count"):
-                    bv, cv = b_profile[col].get(metric), c_profile[col].get(metric)
+                    bv, cv = b_values.get(metric), c_values.get(metric)
                     if (bv is not None or cv is not None) and (bv is None or cv is None or changed_value(bv, cv)):
                         label = "Mean" if metric == "avg" else metric
                         profile_diffs[(model, col, metric)] = (model, col, bv, cv, label)
