@@ -18,7 +18,6 @@ SELECT
     CAST(SUM(f.gross_line_amount) AS DECIMAL(18, 4)) AS gross_revenue,
     CAST(SUM(f.discount_amount) AS DECIMAL(18, 4)) AS total_discount,
     CAST(SUM(f.net_line_amount) AS DECIMAL(18, 4)) AS net_revenue,
-    CAST(SUM(f.gross_line_amount) / NULLIF(SUM(f.order_qty), 0) AS DECIMAL(18, 4)) AS avg_unit_gross_price,
     CAST(
         SUM(f.net_line_amount) / NULLIF(COUNT(DISTINCT f.sales_order_id), 0)
         AS DECIMAL(18, 4)
