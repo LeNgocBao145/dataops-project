@@ -429,7 +429,7 @@
       "timeFrom": null,
       "timeRegions": [],
       "timeShift": null,
-      "title": "Operator success rate per minuite",
+      "title": "Operator success rate per minute",
       "tooltip": {
         "shared": true,
         "sort": 0,
@@ -1145,7 +1145,7 @@
               }
             ]
           },
-          "unit": "s"
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -1252,7 +1252,7 @@
               }
             ]
           },
-          "unit": "s"
+          "unit": "ms"
         },
         "overrides": []
       },

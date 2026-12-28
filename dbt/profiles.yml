@@ -41,7 +41,7 @@ dataops_project:
       database: AdventureWorks2014_PR
       schema: dbo
       user: sa
-      password: "{{ env_var('DBT_CI_PASSWORD', 'YourStrong@Passw0rd') }}"
+      password: "{{ env_var('SA_PASSWORD') }}"
       threads: 2
       trust_cert: true
 

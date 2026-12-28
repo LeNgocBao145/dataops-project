@@ -25,8 +25,12 @@ This repository uses GitHub Actions for continuous integration, automated deploy
 
 | Branch | Environment | dbt Target | Database |
 | :--- | :--- | :--- | :--- |
+| Pull Request (Base / Current) | `ci` / `pr` | `ci` / `pr` | `AdventureWorks2014_CI` / `AdventureWorks2014_PR` |
 | `develop` | `test` | `test` | `AdventureWorks2014_Test` |
 | `main` | `production` | `prod` | `AdventureWorks2014_Prod` |
 | Local | `dev` | `dev` | `AdventureWorks2014` |
+
+> [!NOTE]
+> Automated CD workflows (`deploy.yml`) run against ephemeral SQL Server containers inside GitHub Actions runners to simulate isolated `test` and `production` environments without external production servers.
 
 For detailed operational steps, rollback procedures, and deployment monitoring, see the [Deployment Runbook](./DEPLOYMENT_RUNBOOK.md).

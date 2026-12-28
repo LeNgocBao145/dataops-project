@@ -1,0 +1,53 @@
+groups:
+  - name: airflow-dataops-alerts
+    interval: 30s
+    rules:
+      - alert: AirflowStatsdExporterDown
+        expr: up{job="airflow-statsd"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: monitoring
+        annotations:
+          summary: "Airflow StatsD exporter is down"
+          description: "Prometheus cannot scrape statsd-exporter:9102 for more than 1 minute."
+
+      - alert: AirflowSchedulerDown
+        expr: absent(af_agg_scheduler_heartbeat) or increase(af_agg_scheduler_heartbeat[2m]) == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: airflow-scheduler
+        annotations:
+          summary: "Airflow Scheduler heartbeat stopped"
+          description: "No Airflow scheduler heartbeat has been received in the last 2 minutes. DAGs will not be scheduled."
+
+      - alert: AirflowDagImportErrors
+        expr: af_agg_dag_processing_import_errors > 0
+        for: 1m
+        labels:
+          severity: critical
+          component: airflow-dagbag
+        annotations:
+          summary: "Airflow DAG import errors detected"
+          description: "Airflow reported {{ $value }} DAG import error(s). Check airflow/dags/ syntax and dependencies."
+
+      - alert: AirflowTaskFailures
+        expr: increase(af_agg_ti_failures[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          component: airflow-tasks
+        annotations:
+          summary: "Airflow task failures detected"
+          description: "{{ $value }} Airflow task failure(s) occurred in the last 5 minutes."
+
+      - alert: AirflowSlowDagRun
+        expr: af_agg_dagrun_duration_success{quantile="0.9"} > 1800
+        for: 1m
+        labels:
+          severity: warning
+          component: airflow-sla
+        annotations:
+          summary: "Airflow DAG run exceeded 30-minute SLA"
+          description: "DAG {{ $labels.dag_id }} p90 duration is {{ $value }}s (threshold: 1800s)."

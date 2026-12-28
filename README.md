@@ -14,15 +14,7 @@ End-to-end DataOps pipeline implementing a **Medallion Architecture (Bronze → 
 
 ## High-Level Architecture
 
-```mermaid
-flowchart LR
-    SRC[(SQL Server<br/>AdventureWorks2014)] --> DBT[dbt Core<br/>Bronze → Silver → Gold]
-    DBT --> GX[Great Expectations<br/>& dbt Tests]
-    AF[Apache Airflow<br/>dbt_transform DAG] -->|Orchestrates| DBT
-    AF -->|Orchestrates| GX
-    AF -->|StatsD Metrics| MON[Prometheus & Grafana]
-    GHA[GitHub Actions<br/>CI / Recce / Deploy] -->|Publishes| PAGES[GitHub Pages<br/>dbt Docs & Colibri]
-```
+![High-Level DataOps Architecture](./docs/images/architecture.svg)
 
 ## Quick Start
 
@@ -61,3 +53,12 @@ For full installation steps, environment configuration, and verification, see th
 | [CI/CD Pipeline](./docs/CICD_PIPELINE.md) | GitHub Actions workflows, deployment flow, and branch-to-environment mapping |
 | [Deployment Runbook](./docs/DEPLOYMENT_RUNBOOK.md) | Standard operating procedures for deployments, rollbacks, and success-rate tracking |
 | [Troubleshooting Guide](./TROUBLESHOOTING.md) | Common Docker, SQL Server, Airflow, dbt, Great Expectations, and CI/CD issues |
+
+## Author
+
+- **Name:** Lê Đức Ngọc Bảo
+- **Student ID:** 23127155
+- **Contribution:** Individual project — implemented end-to-end (Medallion dbt models, automated testing & Great Expectations, Airflow orchestration, Prometheus/Grafana monitoring, CI/CD & Recce/Colibri automation, and documentation).
+
+## Video Demo
+   https://www.youtube.com/watch?v=pKQi058tCL8

@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: sales
-    database: AdventureWorks2014
+    database: "{{ target.database }}"
     schema: Sales
     description: "Sales domain tables from AdventureWorks2014 OLTP database. Data reflects historical AdventureWorks transactional records (2011–2014). Expect all sources to show WARN freshness status because this is a static sample database — not a live feed."
     freshness:
@@ -115,7 +115,7 @@ sources:
             description: "Date and time the record was last updated. Used as freshness field."
 
   - name: production
-    database: AdventureWorks2014
+    database: "{{ target.database }}"
     schema: Production
     description: "Production & product catalog tables from AdventureWorks2014. Product/category data is essentially static (last updated 2014-02-08). Expected latency: ≤ 24 h."
     freshness:
@@ -176,7 +176,7 @@ sources:
             description: "Date and time the record was last updated. Used as freshness field."
 
   - name: person
-    database: AdventureWorks2014
+    database: "{{ target.database }}"
     schema: Person
     description: "Person & contact tables from AdventureWorks2014. Person records include employees, customer contacts, and vendor contacts. Expected data latency: ≤ 24 h."
     freshness:

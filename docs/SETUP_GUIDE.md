@@ -89,7 +89,7 @@ docker-compose exec sqlserver /tmp/restore_db.sh
 
 ## 5. Initialize dbt & Verify Health
 
-1. **Install dbt packages (`dbt_utils`, `dbt_expectations`, `dbt_date`):**
+1. **Install dbt packages (`dbt_utils`, `dbt_expectations`; `dbt_date` is installed transitively):**
    ```bash
    docker-compose exec dbt dbt deps --profiles-dir .
    ```

@@ -39,6 +39,7 @@ airflow/unittests.cfg
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Backups
 backup/
@@ -48,3 +49,5 @@ backup/
 great_expectations/uncommitted/
 .env.*
 !.env.example
+
+.archify

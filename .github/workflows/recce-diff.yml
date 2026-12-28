@@ -10,9 +10,6 @@ on:
       - 'scripts/generate_recce_config.py'
       - '.github/workflows/recce-diff.yml'
 
-env:
-  DBT_CI_PASSWORD: 'YourStrong@Passw0rd'
-
 jobs:
   recce-diff:
     name: Run Recce Impact Analysis
@@ -34,19 +31,33 @@ jobs:
           cache: 'pip'
 
       - name: Start and seed SQL Server for CI
+        env:
+          SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
         run: |
+          if [ -z "$SA_PASSWORD" ]; then
+            echo "SA_PASSWORD secret must be configured." >&2
+            exit 1
+          fi
+
           docker run -d --name sqlserver_ci -p 1433:1433 \
             -e "ACCEPT_EULA=Y" \
-            -e "SA_PASSWORD=YourStrong@Passw0rd" \
+            -e "SA_PASSWORD=$SA_PASSWORD" \
             mcr.microsoft.com/mssql/server:2019-latest
 
           echo "Waiting for SQL Server to be ready..."
+          ready=false
           for i in {1..30}; do
-            if docker exec sqlserver_ci bash -c "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'YourStrong@Passw0rd' -Q 'SELECT 1' 2>/dev/null || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourStrong@Passw0rd' -Q 'SELECT 1' 2>/dev/null"; then
+            if docker exec -e SA_PASSWORD="$SA_PASSWORD" sqlserver_ci bash -c '/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -Q "SELECT 1" 2>/dev/null || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -Q "SELECT 1" 2>/dev/null'; then
+              ready=true
               break
             fi
             sleep 2
           done
+          if [ "$ready" != true ]; then
+            docker logs sqlserver_ci
+            echo "SQL Server did not become ready in time." >&2
+            exit 1
+          fi
 
           curl -fsSL -o /tmp/AdventureWorks2014.bak https://github.com/Microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2014.bak
           docker cp /tmp/AdventureWorks2014.bak sqlserver_ci:/tmp/AdventureWorks2014.bak
@@ -57,9 +68,9 @@ jobs:
               docker exec sqlserver_ci /opt/mssql-tools/bin/sqlcmd "$@"
             fi
           }
-          sqlcmd -S localhost -U sa -P 'YourStrong@Passw0rd' -Q "RESTORE DATABASE AdventureWorks2014 FROM DISK = '/tmp/AdventureWorks2014.bak' WITH MOVE 'AdventureWorks2014_Data' TO '/var/opt/mssql/data/AdventureWorks2014.mdf', MOVE 'AdventureWorks2014_Log' TO '/var/opt/mssql/data/AdventureWorks2014_log.ldf'"
-          sqlcmd -S localhost -U sa -P 'YourStrong@Passw0rd' -Q "RESTORE DATABASE AdventureWorks2014_CI FROM DISK = '/tmp/AdventureWorks2014.bak' WITH MOVE 'AdventureWorks2014_Data' TO '/var/opt/mssql/data/AdventureWorks2014_CI.mdf', MOVE 'AdventureWorks2014_Log' TO '/var/opt/mssql/data/AdventureWorks2014_CI_log.ldf'"
-          sqlcmd -S localhost -U sa -P 'YourStrong@Passw0rd' -Q "RESTORE DATABASE AdventureWorks2014_PR FROM DISK = '/tmp/AdventureWorks2014.bak' WITH MOVE 'AdventureWorks2014_Data' TO '/var/opt/mssql/data/AdventureWorks2014_PR.mdf', MOVE 'AdventureWorks2014_Log' TO '/var/opt/mssql/data/AdventureWorks2014_PR_log.ldf'"
+          sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -Q "RESTORE DATABASE AdventureWorks2014 FROM DISK = '/tmp/AdventureWorks2014.bak' WITH MOVE 'AdventureWorks2014_Data' TO '/var/opt/mssql/data/AdventureWorks2014.mdf', MOVE 'AdventureWorks2014_Log' TO '/var/opt/mssql/data/AdventureWorks2014_log.ldf'"
+          sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -Q "RESTORE DATABASE AdventureWorks2014_CI FROM DISK = '/tmp/AdventureWorks2014.bak' WITH MOVE 'AdventureWorks2014_Data' TO '/var/opt/mssql/data/AdventureWorks2014_CI.mdf', MOVE 'AdventureWorks2014_Log' TO '/var/opt/mssql/data/AdventureWorks2014_CI_log.ldf'"
+          sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -Q "RESTORE DATABASE AdventureWorks2014_PR FROM DISK = '/tmp/AdventureWorks2014.bak' WITH MOVE 'AdventureWorks2014_Data' TO '/var/opt/mssql/data/AdventureWorks2014_PR.mdf', MOVE 'AdventureWorks2014_Log' TO '/var/opt/mssql/data/AdventureWorks2014_PR_log.ldf'"
 
       - name: Install dependencies
         run: |
@@ -86,12 +97,13 @@ jobs:
           git checkout ${{ github.head_ref || github.ref_name }}
 
       - name: Build Current PR Models and Artifacts
+        env:
+          SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
         run: |
           cd dbt
           dbt deps --profiles-dir .
-          DEMO_VARS='{recce_demo_mismatch: true}'
-          dbt run --target pr --vars "$DEMO_VARS" --profiles-dir .
-          dbt docs generate --target pr --vars "$DEMO_VARS" --profiles-dir .
+          dbt run --target pr --profiles-dir .
+          dbt docs generate --target pr --profiles-dir .
           test -s target/manifest.json && test -s target/catalog.json
 
       - name: Generate Recce checks for changed tables
@@ -100,10 +112,12 @@ jobs:
 
       - name: Run dbt tests
         id: dbt_tests
+        env:
+          SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
         run: |
           cd dbt
           set +e
-          dbt test --target pr --vars '{recce_demo_mismatch: true}' --profiles-dir .
+          dbt test --target pr --profiles-dir .
           test_exit_code=$?
           echo "exit_code=$test_exit_code" >> "$GITHUB_OUTPUT"
           exit 0
@@ -111,6 +125,8 @@ jobs:
       - name: Run Recce and Build PR Report
         id: recce_summary
         if: always()
+        env:
+          SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
         run: |
           cd dbt
           set +e
@@ -123,7 +139,6 @@ jobs:
           else
             echo "Recce did not produce recce_state.json." > ../recce_summary.md
           fi
-          printf '\n## Data Mismatch Detected (Demo)\n\nCurrent `gld_sales_summary` intentionally excludes its latest order date; Base retains it.\n' >> ../recce_summary.md
           cd ..
           python scripts/render_recce_pr_comment.py --summary recce_summary.md --state dbt/recce_state.json --base-manifest target-base/manifest.json --current-manifest dbt/target/manifest.json --run-results dbt/target/run_results.json --dbt-test-exit-code "${{ steps.dbt_tests.outputs.exit_code }}" --output pr_comment.md
 

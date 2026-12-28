@@ -11,6 +11,9 @@ This runbook describes the standard operating procedures for deploying, monitori
 | **Test (Staging)** | `develop` | `test` | `AdventureWorks2014_Test` | Merge to `develop` or `workflow_dispatch` |
 | **Production** | `main` | `prod` | `AdventureWorks2014_Prod` | Merge to `main` or `workflow_dispatch` |
 
+> [!NOTE]
+> Per the course project scope (no dedicated remote database servers), `deploy.yml` simulates multi-environment CD by spinning up ephemeral SQL Server containers inside GitHub Actions runners (`AdventureWorks2014_Test` / `AdventureWorks2014_Prod`) and executing the full deployment, testing, and rollback lifecycle end-to-end.
+
 ### Required GitHub Secrets
 
 | Secret | Used By | Purpose |
@@ -59,7 +62,7 @@ chmod +x scripts/deploy.sh
 
 ### Pre-Deployment Validation
 Executed automatically by [scripts/deploy.sh](../scripts/deploy.sh):
-1. `dbt deps --target <target> --profiles-dir .` — installs required packages (`dbt_utils`, `dbt_expectations`, `dbt_date`).
+1. `dbt deps --target <target> --profiles-dir .` — installs required packages (`dbt_utils`, `dbt_expectations`, plus transitive `dbt_date`).
 2. `dbt compile --target <target> --profiles-dir .` — validates Jinja, SQL syntax, and model graph before execution.
 3. Saves a snapshot of `dbt/target/` into `backups/<env>_<timestamp>/`.
 
@@ -103,8 +106,11 @@ chmod +x scripts/rollback.sh
 
 What `rollback.sh` does:
 1. Validates the backup directory exists.
-2. Restores `dbt/target/` from the selected backup.
+2. Restores `dbt/target/` artifacts from the selected backup.
 3. Re-runs `dbt run --target <target> --profiles-dir .` and `dbt test --target <target> --profiles-dir .`.
+
+> [!NOTE]
+> Because `dbt run` compiles SQL from the current working tree (`dbt/models/`), check out the target Git commit first (`git checkout <sha>`) when rolling back SQL logic locally, or use **Section 4.1 (Automated Rollback via GitHub Actions)** which checks out `rollback_ref` automatically before re-deploying.
 
 ---
 

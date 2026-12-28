@@ -82,19 +82,40 @@ def main() -> None:
                 # Deliberately omit `columns`; Recce profiles the full model.
             ]
         )
-    if "gld_sales_summary" in models:
+    if "fct_sales" in models:
         lines.extend(
             [
-                "  - name: Sales summary revenue metrics diff",
-                "    description: Compare total revenue sum, mean, and null count between Base and Current.",
+                "  - name: Fact sales revenue metrics diff",
+                (
+                    "    description: Compare fct_sales net_line_amount sum, mean,"
+                    " and null count between Base and Current."
+                ),
                 "    type: query_diff",
                 "    params:",
                 "      sql_template: |",
                 "        select",
-                "          sum(total_revenue) as total_revenue_sum,",
-                "          avg(cast(total_revenue as float)) as total_revenue_mean,",
-                "          sum(case when total_revenue is null then 1 else 0 end) as total_revenue_null_count",
-                "        from {{ ref('gld_sales_summary') }}",
+                "          sum(net_line_amount) as net_line_amount_sum,",
+                "          avg(cast(net_line_amount as float)) as net_line_amount_mean,",
+                "          sum(case when net_line_amount is null then 1 else 0 end) as net_line_amount_null_count",
+                "        from {{ ref('fct_sales') }}",
+            ]
+        )
+    if "gld_mart_sales_by_territory" in models:
+        lines.extend(
+            [
+                "  - name: Territory mart revenue metrics diff",
+                (
+                    "    description: Compare gld_mart_sales_by_territory net_revenue sum, mean,"
+                    " and null count between Base and Current."
+                ),
+                "    type: query_diff",
+                "    params:",
+                "      sql_template: |",
+                "        select",
+                "          sum(net_revenue) as net_revenue_sum,",
+                "          avg(cast(net_revenue as float)) as net_revenue_mean,",
+                "          sum(case when net_revenue is null then 1 else 0 end) as net_revenue_null_count",
+                "        from {{ ref('gld_mart_sales_by_territory') }}",
             ]
         )
     args.output.write_text("\n".join(lines) + "\n", encoding="utf-8")

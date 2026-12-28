@@ -53,8 +53,8 @@ Schema & tests defined in [silver/schema.yml](../dbt/models/silver/schema.yml).
 
 | Model | Primary Key | Upstream Dependencies | Transformations & Key Columns |
 | --- | --- | --- | --- |
-| `slvr_orders` | `sales_order_id` | `brnz_sales_order_header`, `slvr_customers`, `slvr_territories` | Maps integer `status` to `order_status` (`In Process`, `Approved`, `Backordered`, `Rejected`, `Shipped`, `Cancelled`), adds `is_valid_order` (`0` when `status = 6`, else `1`), and `order_month` |
-| `slvr_order_items` | `order_item_sk` | `brnz_sales_order_detail`, `slvr_orders`, `slvr_products` | Generates surrogate key `order_item_sk`, computes `gross_line_amount`, `discount_amount`, and `net_line_amount` |
+| `slvr_orders` | `sales_order_id` | `brnz_sales_order_header` *(FK tests reference `slvr_customers`, `slvr_territories`)* | Maps integer `status` to `order_status` (`In Process`, `Approved`, `Backordered`, `Rejected`, `Shipped`, `Cancelled`), adds `is_valid_order` (`0` when `status = 6`, else `1`), and `order_month` |
+| `slvr_order_items` | `order_item_sk` | `brnz_sales_order_detail` *(FK tests reference `slvr_orders`, `slvr_products`)* | Generates surrogate key `order_item_sk`, computes `gross_line_amount`, `discount_amount`, and `net_line_amount` |
 | `slvr_products` | `product_id` | `brnz_products`, `brnz_product_subcategories`, `brnz_product_categories` | Joins category hierarchy; falls back to `'Uncategorized'` when category/subcategory is `NULL` |
 | `slvr_territories` | `territory_id` | `brnz_sales_territories` | Deduplicated territories with `country_region_code` and `territory_group` (`North America`, `Europe`, `Pacific`) |
 | `slvr_customers` | `customer_id` | `brnz_customers`, `brnz_persons`, `brnz_stores` | Combines store and individual customers; classifies `customer_type` (`Store`, `Individual`, `Unknown`) and resolves `customer_name` |

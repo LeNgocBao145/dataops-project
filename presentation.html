@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10191b">
+<title>DataOps Pipeline — Live Demo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#10191b;--panel:#172426;--panel2:#1d2c2e;--ink:#f2f2e9;--muted:#a8b6ae;--mint:#a9e8c5;--lime:#ddf275;--orange:#ffad78;--line:#344648;--mono:'DM Mono',monospace;--sans:'Manrope',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}body{background-image:radial-gradient(ellipse at 82% 14%,#1d3934 0,transparent 34%),radial-gradient(ellipse at 0 100%,#1a292b 0,transparent 40%)}
+.deck{width:100%;height:100%;position:relative}.slide{display:none;position:absolute;inset:0;padding:6.3vh 8vw 9vh;animation:in .38s ease both}.slide.active{display:flex;flex-direction:column}@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--mint);font:500 12px var(--mono);letter-spacing:.13em;text-transform:uppercase}.eyebrow:before{content:'';width:23px;height:1px;background:var(--mint)}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(50px,7.3vw,108px);line-height:.98;letter-spacing:-.075em;max-width:980px;margin:32px 0 24px;font-weight:700}h2{font-size:clamp(38px,5vw,68px);line-height:1.04;letter-spacing:-.06em;margin:18px 0 30px;font-weight:700}h3{font-size:20px;letter-spacing:-.03em;margin-bottom:10px}p{color:var(--muted);line-height:1.65;font-size:16px}.accent{color:var(--lime)}.subtitle{font-size:clamp(18px,2vw,25px);max-width:720px}.hero-bottom{display:flex;align-items:end;justify-content:space-between;margin-top:auto}.author{font-size:13px;color:var(--muted)}.pill{border:1px solid var(--line);border-radius:99px;padding:10px 14px;color:var(--mint);font:12px var(--mono)}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.card{background:linear-gradient(145deg,#1c2b2d,#162224);border:1px solid #2c3e40;border-radius:18px;padding:24px;min-height:154px}.card p{font-size:14px;margin-bottom:0}.num{font:12px var(--mono);color:var(--mint);margin-bottom:26px}.big-number{font-size:48px;letter-spacing:-.07em;color:var(--lime);line-height:1;margin-bottom:10px}.tag{font:11px var(--mono);color:var(--mint);border:1px solid #48605a;border-radius:99px;padding:6px 9px;display:inline-block;margin:5px 4px 0 0}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:5vw;align-items:center;flex:1}.quote{font-size:clamp(24px,3vw,42px);letter-spacing:-.045em;line-height:1.2}.quote b{color:var(--lime);font-weight:600}.stack{display:grid;gap:10px}.layer{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.layer strong{font-size:15px}.layer small{display:block;color:var(--muted);margin-top:4px}.layer .dot{width:10px;height:10px;border-radius:50%;background:var(--mint)}.layer:nth-child(2) .dot{background:var(--lime)}.layer:nth-child(3) .dot{background:var(--orange)}.arrow{text-align:center;color:#738981;font:12px var(--mono);height:8px;line-height:8px}
+.arch{width:100%;max-height:53vh;object-fit:contain;background:#fff;border-radius:12px;padding:10px}.caption{font:12px var(--mono);color:var(--muted);margin-top:12px}.flow{display:flex;align-items:stretch;gap:8px;margin:10px 0 30px}.step{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 14px}.step b{display:block;font-size:13px;line-height:1.4}.step small{display:block;color:var(--muted);font:10px var(--mono);margin-top:9px}.chev{align-self:center;color:var(--mint);font-size:18px}.checklist{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{padding:12px 14px;border-left:2px solid var(--mint);background:#192729;color:#d2ddd5;font-size:13px}.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}.time{font:11px var(--mono);color:var(--lime);margin-bottom:10px}.demo{border-top:1px solid var(--line);padding-top:14px}.demo b{font-size:14px}.demo p{font-size:12px;margin:7px 0 0}
+.quote-card{font-size:22px;line-height:1.35;letter-spacing:-.03em;color:#e9eee7}.quote-card span{color:var(--mint)}.footer{position:absolute;bottom:3vh;left:8vw;right:8vw;display:flex;align-items:center;justify-content:space-between;color:#82948b;font:11px var(--mono)}.progress{position:absolute;bottom:0;left:0;height:3px;background:var(--mint);transition:width .3s}.controls{display:flex;gap:8px}.controls button{color:var(--ink);border:1px solid var(--line);background:#172426;border-radius:8px;width:34px;height:30px;cursor:pointer}.controls button:hover{border-color:var(--mint);color:var(--mint)}.counter{min-width:52px;text-align:center}.hint{position:absolute;right:8vw;top:6.3vh;color:#81938a;font:10px var(--mono)}
+@media(max-width:760px){.slide{padding:7vh 7vw 12vh}h1{font-size:54px}h2{font-size:40px}.g3,.g2,.split,.timeline{grid-template-columns:1fr}.card{min-height:0;padding:16px}.num{margin-bottom:10px}.big-number{font-size:38px}.flow{flex-direction:column}.chev{transform:rotate(90deg);align-self:center}.arch{max-height:40vh}.footer{left:7vw;right:7vw}.hint{display:none}.split{gap:20px}}
+@media print{html,body{overflow:visible;height:auto;background:var(--bg);print-color-adjust:exact}.slide{display:flex!important;position:relative;inset:auto;width:100vw;height:56.25vw;page-break-after:always}.footer,.progress,.controls,.hint{display:none}}
+</style>
+</head>
+<body>
+<main class="deck" aria-live="polite">
+<section class="slide active" data-title="Mở đầu">
+ <div class="eyebrow">DataOps · Live demonstration · 15 phút</div><h1>Từ dữ liệu<br>đến <span class="accent">quyết định.</span></h1>
+ <p class="subtitle">Một pipeline phân tích AdventureWorks2014 tự động hóa từ SQL Server đến các mô hình dữ liệu sẵn sàng cho kinh doanh.</p>
+ <div class="hero-bottom"><div class="author">DBT + AIRFLOW DATA PIPELINE<br>Lê Đức Ngọc Bảo · 23127155</div><div class="pill">SQL SERVER&nbsp; / &nbsp;dbt&nbsp; / &nbsp;AIRFLOW</div></div>
+</section>
+<section class="slide" data-title="Tổng quan">
+ <div class="eyebrow">01 · Project overview</div><h2>Pipeline hoàn chỉnh.<br><span class="accent">Có kiểm soát ở mỗi bước.</span></h2>
+ <div class="grid g3">
+  <article class="card"><div class="num">01 / TRANSFORM</div><div class="big-number">3</div><h3>Tầng dữ liệu</h3><p>Bronze → Silver → Gold, từ dữ liệu nguồn đến fact, dimension và business marts.</p></article>
+  <article class="card"><div class="num">02 / ORCHESTRATE</div><div class="big-number">1</div><h3>DAG đầu-cuối</h3><p>Airflow điều phối dbt, quality gates và sinh tài liệu sau khi toàn bộ kiểm tra đạt.</p></article>
+  <article class="card"><div class="num">03 / SHIP SAFELY</div><div class="big-number">CI/CD</div><h3>Thay đổi có kiểm chứng</h3><p>GitHub Actions kiểm thử PR, phân tích tác động dữ liệu và triển khai theo môi trường.</p></article>
+ </div><p style="margin-top:20px">Mục tiêu: dữ liệu đáng tin cậy, thay đổi có thể xem xét, vận hành có thể quan sát.</p>
+</section>
+<section class="slide" data-title="Kiến trúc">
+ <div class="eyebrow">02 · Architecture</div><h2>Một luồng dữ liệu.<br><span class="accent">Nhiều lớp bảo vệ.</span></h2>
+ <div class="split"><div><p class="quote">Nguồn OLTP đi qua các lớp biến đổi và kiểm định; <b>workflow riêng</b> theo dõi vận hành và phát hành.</p><div class="stack" style="margin-top:24px"><div class="layer"><i class="dot"></i><div><strong>SQL Server · AdventureWorks2014</strong><small>Nguồn giao dịch</small></div></div><div class="arrow">↓</div><div class="layer"><i class="dot"></i><div><strong>dbt Core · Bronze → Silver → Gold</strong><small>Views nguồn → bảng chuẩn hóa → star schema & marts</small></div></div><div class="arrow">↓</div><div class="layer"><i class="dot"></i><div><strong>Kiểm định · Airflow · Monitoring</strong><small>dbt + Great Expectations · Prometheus / Grafana</small></div></div></div></div>
+ <div><img class="arch" src="docs/images/architecture.svg" alt="Sơ đồ kiến trúc DataOps của dự án"><div class="caption">Sơ đồ kiến trúc dự án · docs/images/architecture.svg</div></div></div>
+</section>
+<section class="slide" data-title="Quyết định kỹ thuật">
+ <div class="eyebrow">03 · Key technical decisions</div><h2>Chọn cấu trúc để<br><span class="accent">thay đổi an toàn.</span></h2>
+ <div class="grid g2">
+  <article class="card"><div class="num">01 · DATA SHAPE</div><h3>Medallion + star schema</h3><p>Bronze là view staging; Silver và Gold materialize thành table. Tách dữ liệu làm sạch khỏi mô hình phân tích.</p><span class="tag">dbt</span><span class="tag">SQL Server</span></article>
+  <article class="card"><div class="num">02 · QUALITY GATES</div><h3>Kiểm tra nhiều cấp</h3><p>Schema/generic tests, SQL assertions nghiệp vụ, Great Expectations và smoke tests sau deploy.</p><span class="tag">dbt tests</span><span class="tag">GX</span></article>
+  <article class="card"><div class="num">03 · ORCHESTRATION</div><h3>Chặn lỗi theo tầng</h3><p>Airflow chỉ chuyển lớp khi run và test lớp trước thành công; lỗi có retry exponential backoff.</p><span class="tag">Airflow DAG</span><span class="tag">2 retries</span></article>
+  <article class="card"><div class="num">04 · CHANGE REVIEW</div><h3>Đo tác động trước merge</h3><p>CI chạy kiểm tra PR; Recce tạo data impact/lineage diff khi thay đổi dbt phù hợp.</p><span class="tag">GitHub Actions</span><span class="tag">Recce</span></article>
+ </div>
+</section>
+<section class="slide" data-title="Pipeline hoạt động">
+ <div class="eyebrow">04 · Working pipeline</div><h2>Chất lượng là một phần<br><span class="accent">của luồng chạy.</span></h2>
+ <div class="flow"><div class="step"><b>Preflight</b><small>debug · freshness</small></div><span class="chev">›</span><div class="step"><b>Bronze</b><small>run · test</small></div><span class="chev">›</span><div class="step"><b>Silver</b><small>run · test</small></div><span class="chev">›</span><div class="step"><b>Gold</b><small>core · marts</small></div><span class="chev">›</span><div class="step"><b>Quality + docs</b><small>singular · GX · docs</small></div></div>
+ <div class="grid g3"><article class="card"><div class="num">BRONZE</div><h3>Gần với nguồn</h3><p>Chuẩn hóa tên cột và kiểu dữ liệu trên staging views.</p></article><article class="card"><div class="num">SILVER</div><h3>Sạch & nhất quán</h3><p>Orders, order items, customers, products, territories.</p></article><article class="card"><div class="num">GOLD</div><h3>Sẵn sàng phân tích</h3><p>Fact/dim star schema và mart theo vùng, sản phẩm, khách hàng RFM.</p></article></div>
+</section>
+<section class="slide" data-title="Demo trực tiếp">
+ <div class="eyebrow">05 · Live demo · 5 phút</div><h2>Đi theo một thay đổi<br><span class="accent">đến tận tác động.</span></h2>
+ <div class="split"><div><p class="quote">Một cột metric mới đi qua <b>CI, kiểm thử và data diff</b> trước khi thay đổi được merge.</p><p>Demo gợi ý: `avg_unit_gross_price` trong territory mart; xem PR, workflow và comment Recce đã chạy sẵn.</p></div><div class="checklist"><div class="check">① Mở PR và đọc thay đổi Gold mart</div><div class="check">② Xem Pull Request Checks + dbt CI</div><div class="check">③ Xem Recce row-count / profile diff</div><div class="check">④ Đối chiếu kết quả dbt test</div><div class="check">⑤ Mở Airflow DAG và lần chạy thành công</div><div class="check">⑥ Chỉ dashboard Grafana / metrics</div></div></div>
+ <p class="caption">Recce có thể mất vài phút để dựng SQL Server CI và chạy dbt: chuẩn bị PR trước buổi demo.</p>
+</section>
+<section class="slide" data-title="Thử thách & giải pháp">
+ <div class="eyebrow">06 · Challenges & solutions</div><h2>Điểm khó nằm ở<br><span class="accent">niềm tin và vận hành.</span></h2>
+ <div class="grid g3"><article class="card"><div class="num">CHALLENGE / 01</div><h3>Lỗi dữ liệu đến muộn</h3><p><b style="color:var(--mint)">Giải pháp:</b> test ngay sau mỗi tầng, cộng assertion đối soát nghiệp vụ và GX ở quality gate.</p></article><article class="card"><div class="num">CHALLENGE / 02</div><h3>Thay đổi model có thể lan rộng</h3><p><b style="color:var(--mint)">Giải pháp:</b> CI trên PR và Recce diff giúp rà soát tác động trước merge.</p></article><article class="card"><div class="num">CHALLENGE / 03</div><h3>Pipeline lỗi khó chẩn đoán</h3><p><b style="color:var(--mint)">Giải pháp:</b> TaskGroups, retry/backoff, alert callbacks và metrics qua StatsD → Prometheus → Grafana.</p></article></div>
+ </section>
+<section class="slide" data-title="Phát hành an toàn">
+ <div class="eyebrow">07 · CI/CD & reliability</div><h2>Từ PR đến môi trường<br><span class="accent">với đường lui.</span></h2>
+ <div class="flow"><div class="step"><b>Pull request</b><small>checks · dbt CI · Recce</small></div><span class="chev">›</span><div class="step"><b>develop</b><small>AdventureWorks2014_Test</small></div><span class="chev">›</span><div class="step"><b>main</b><small>AdventureWorks2014_Prod</small></div></div>
+ <div class="grid g2"><article class="card"><div class="num">SAFETY NET</div><h3>Preflight → deploy → verify</h3><p>Compile trước khi tác động DB; sau deploy chạy dbt tests và smoke tests kiểm tra bảng, số dòng và khóa chính.</p></article><article class="card"><div class="num">RECOVERY</div><h3>Rollback có quy trình</h3><p>Workflow dispatch nhận môi trường, action và ref để chạy lại phiên bản đã chọn; deployment có log và theo dõi success rate.</p></article></div>
+ </section>
+<section class="slide" data-title="Bài học">
+ <div class="eyebrow">08 · Lessons learned</div><h2>Tự động hóa tốt bắt đầu từ<br><span class="accent">ranh giới rõ ràng.</span></h2>
+ <div class="grid g3"><article class="card"><div class="num">01</div><div class="quote-card">Đặt quality gate <span>ngay giữa các tầng</span> giúp lỗi dễ khoanh vùng.</div></article><article class="card"><div class="num">02</div><div class="quote-card">Data diff làm review PR <span>gắn với tác động thật</span> của dữ liệu.</div></article><article class="card"><div class="num">03</div><div class="quote-card">Observability và rollback cần <span>được thiết kế từ đầu</span>, không thêm sau sự cố.</div></article></div>
+ <p style="margin-top:24px">Bước tiếp theo: mở rộng incremental cho dữ liệu lớn, quản lý secrets chặt hơn và bổ sung ngưỡng SLA / freshness theo nguồn.</p>
+</section>
+<section class="slide" data-title="Kết thúc">
+ <div class="eyebrow">09 · Kết luận</div><h1>Đáng tin.<br><span class="accent">Có thể truy vết.</span><br>Sẵn sàng phát hành.</h1>
+ <div class="hero-bottom"><div><p class="subtitle">Cảm ơn thầy/cô và các bạn.<br>Q&A</p><div class="author">DataOps Pipeline · AdventureWorks2014</div></div><div class="pill">BRONZE → SILVER → GOLD</div></div>
+</section>
+<div class="hint">← → SPACE · F fullscreen · HOME / END</div>
+<div class="footer"><span id="label">MỞ ĐẦU</span><div class="controls"><button id="prev" aria-label="Slide trước">←</button><span class="counter" id="counter">01 / 10</span><button id="next" aria-label="Slide tiếp">→</button></div></div><div class="progress" id="progress"></div>
+</main>
+<script>
+(()=>{const slides=[...document.querySelectorAll('.slide')],counter=document.querySelector('#counter'),label=document.querySelector('#label'),progress=document.querySelector('#progress');let index=0;
+function show(n){index=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===index));counter.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');label.textContent=slides[index].dataset.title.toLocaleUpperCase('vi');progress.style.width=((index+1)/slides.length*100)+'%'}
+document.querySelector('#prev').onclick=()=>show(index-1);document.querySelector('#next').onclick=()=>show(index+1);document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();show(index+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);else if(e.key.toLowerCase()==='f'){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}});let x=0;document.addEventListener('touchstart',e=>x=e.changedTouches[0].screenX,{passive:true});document.addEventListener('touchend',e=>{let d=e.changedTouches[0].screenX-x;if(Math.abs(d)>55)show(index+(d<0?1:-1))},{passive:true});show(0)})();
+</script>
+</body></html>
