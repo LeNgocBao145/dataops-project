@@ -39,3 +39,4 @@ INNER JOIN {{ ref('slvr_orders') }} o
 INNER JOIN {{ ref('slvr_products') }} p
     ON oi.product_id = p.product_id
 WHERE o.is_valid_order = 1
+    AND o.online_order_flag = 1
